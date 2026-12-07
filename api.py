@@ -93,3 +93,46 @@ def analyze(req: AnalyzeRequest):
         "coefficients": coeff_list(k, Ck),
         "t": tt.tolist(), "y_hat": reconstruct(Ck, k, f0, tt).tolist(),
     }
+
+# ---------- Plots (PNG images) ----------
+import io
+import matplotlib
+matplotlib.use("Agg")            # no screen inside Docker: draw to memory
+import matplotlib.pyplot as plt
+from fastapi.responses import Response
+
+
+def png(fig):
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=120, bbox_inches="tight")
+    plt.close(fig)
+    return Response(buf.getvalue(), media_type="image/png")
+
+
+@app.post("/synthesize/plot", responses={200: {"content": {"image/png": {}}}},
+          response_class=Response)
+def synthesize_plot(req: SynthesizeRequest):
+    d = synthesize(req)
+    t_ms = np.array(d["t"]) * 1e3
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.plot(t_ms, d["x"], label="Ideal")
+    ax.plot(t_ms, d["x_hat"], "--", label=f"Fourier series, N={req.N}")
+    ax.set(xlabel="Time (ms)", ylabel="Amplitude",
+           title=f"{req.wave.title()} wave, f0={req.f0:g} Hz, RMS error={d['rms_error']:.3g}")
+    ax.grid(True); ax.legend()
+    return png(fig)
+
+
+@app.post("/analyze/plot", responses={200: {"content": {"image/png": {}}}},
+          response_class=Response)
+def analyze_plot(req: AnalyzeRequest):
+    d = analyze(req)
+    t_pts = np.arange(len(req.y), dtype=float) if req.t is None else np.array(req.t)
+    T0 = d["T0"]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.plot(d["t"], d["y_hat"], label=f"Reconstruction, N={d['N']}")
+    for p in range(PERIODS):     # show the input points repeating each period
+        ax.plot(t_pts + p * T0, req.y, "o", color="C1", label="Input points" if p == 0 else None)
+    ax.set(xlabel="Time (s)", ylabel="y", title=f"Reconstruction from samples, T0={T0:g} s")
+    ax.grid(True); ax.legend()
+    return png(fig)
