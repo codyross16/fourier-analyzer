@@ -1,5 +1,7 @@
 # Fourier Analyzer
 
+![CI](https://github.com/codyross16/fourier-analyzer/actions/workflows/ci.yml/badge.svg)
+
 Synthesizes square and triangle waves from their Fourier series and reconstructs
 signals from sampled data points using the FFT. Started as a MATLAB project in my
 Signals and Systems course, ported to Python and packaged as a containerized API
