@@ -5,6 +5,8 @@ signals from sampled data points using the FFT. Started as a MATLAB project in m
 Signals and Systems course, ported to Python and packaged as a containerized API
 while learning Docker and CI. Built with AI assistance.
 
+<img width="889" height="691" alt="square_wave" src="https://github.com/user-attachments/assets/874097bd-9d31-4bbb-88e8-9e5d77f118f0" />
+
 ## Features
 - Square (any duty cycle) and triangle wave synthesis with truncated Fourier series
 - Fourier coefficients from user-supplied samples via FFT, with Nyquist checks
