@@ -27,3 +27,19 @@ def test_analyze_user_points():
 def test_analyze_rejects_too_many_harmonics():
     r = client.post("/analyze", json={"y": [3, 1, 4, 1, 5, 9], "N": 3})
     assert r.status_code == 400
+def test_synthesize_plot_returns_png():
+    r = client.post("/synthesize/plot", json={"wave": "triangle", "N": 5})
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "image/png"
+    assert r.content[:8] == b"\x89PNG\r\n\x1a\n"      # PNG file signature
+
+
+def test_analyze_plot_returns_png():
+    r = client.post("/analyze/plot", json={"y": [0, 2, 3, 2, 0, -2, -3, -2]})
+    assert r.status_code == 200
+    assert r.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_analyze_plot_bad_input_is_400():
+    r = client.post("/analyze/plot", json={"t": [0, 1, 1], "y": [1, 2, 3]})
+    assert r.status_code == 400
